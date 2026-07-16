@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result - AI Resume Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="index.html">🚀 AI Resume Analyzer</a>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="upload.html" class="nav-link">New Analysis</a>
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+            </div>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
+            <div>
+                <h1>Analysis Complete!</h1>
+                <p class="subtitle" id="jobInfo">Loading...</p>
+            </div>
+            <div>
+                <a href="dashboard.html" class="btn btn-secondary" style="margin-right: 10px;">← Dashboard</a>
+                <button onclick="printReport()" class="btn">📄 PDF Export</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            <!-- ATS Score -->
+            <div class="ats-score">
+                <div class="card" style="max-width: 500px; margin: 0 auto 60px;">
+                    <h2 style="text-align: center; margin-bottom: 30px;">ATS Score</h2>
+                    <div class="ats-number" id="atsScore">0%</div>
+                    <div class="progress-bar" style="max-width: 400px; margin: 20px auto;">
+                        <div class="progress-fill" id="progressFill" style="width: 0;"></div>
+                    </div>
+                    <p id="atsDescription" style="text-align: center;">Loading...</p>
+                </div>
+            </div>
+
+            <div class="skills-grid">
+                <div class="card matched-skills">
+                    <h3>✅ Matched Skills</h3>
+                    <ul id="matchedList" style="list-style: none; padding: 0;"></ul>
+                </div>
+                <div class="card missing-skills">
+                    <h3>❌ Missing Skills</h3>
+                    <ul id="missingList" style="list-style: none; padding: 0;"></ul>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 60px;">
+                <h2>📈 Recommendations</h2>
+                <div id="suggestions" style="display: grid; gap: 20px;"></div>
+                <div style="text-align: center; margin-top: 40px;">
+                    <a href="upload.html" class="btn" style="margin-right: 20px;">🔄 New Analysis</a>
+                    <button onclick="saveReport()" class="btn btn-secondary">💾 Save to Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const analysis = JSON.parse(localStorage.getItem('latestAnalysis') || '{}');
+            
+            if (Object.keys(analysis).length === 0) {
+                document.body.innerHTML = '<div class="container"><h1>No analysis found</h1><p><a href="dashboard.html">← Back to Dashboard</a> | <a href="upload.html">New Analysis</a></p></div>';
+                return;
+            }
+
+            // Job info
+            document.getElementById('jobInfo').textContent = `${analysis.jobTitle} | ${analysis.date || 'Today'}`;
+
+            // ATS Score
+            const atsScore = analysis.atsScore || 0;
+            document.getElementById('atsScore').textContent = `${atsScore}%`;
+            
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = `${atsScore}%`;
+            
+            const description = atsScore > 80 ? 'Excellent!' : atsScore > 60 ? 'Good' : 'Needs Improvement';
+            document.getElementById('atsDescription').textContent = description;
+
+            // Skills
+            const matchedList = document.getElementById('matchedList');
+            const missingList = document.getElementById('missingList');
+            
+            if (analysis.matchedSkills && analysis.matchedSkills.length) {
+                matchedList.innerHTML = analysis.matchedSkills.map(skill => `<li>✅ ${skill}</li>`).join('');
+            } else {
+                matchedList.innerHTML = '<li>No matches found</li>';
+            }
+            
+            if (analysis.missingSkills && analysis.missingSkills.length) {
+                missingList.innerHTML = analysis.missingSkills.map(skill => `<li>❌ ${skill}</li>`).join('');
+            } else {
+                missingList.innerHTML = '<li>All skills present</li>';
+            }
+
+            // Suggestions
+            const suggestions = document.getElementById('suggestions');
+            if (analysis.suggestions && analysis.suggestions.length) {
+                suggestions.innerHTML = analysis.suggestions.map(s => `<div class="suggestion">${s}</div>`).join('');
+            }
+
+            // Functions
+            window.printReport = function() {
+                window.print();
+            };
+            
+            window.saveReport = function() {
+                alert('Saved to dashboard!');
+            };
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AI Resume Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">📋 AI Resume Analyzer</div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="upload.html" class="nav-link">New Analysis</a>
+                <a href="dashboard.html" class="nav-link active">Dashboard</a>
+                <a href="#" id="logoutBtn" class="nav-link">Logout</a>
+            </div>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+            <div>
+                <h1>Dashboard</h1>
+                <p class="subtitle" id="welcomeMessage">Loading...</p>
+            </div>
+            <a href="upload.html" class="btn">+ New Analysis</a>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card fade-in">
+                    <div class="stat-number">92%</div>
+                    <h3>Average ATS Score</h3>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-number">8</div>
+                    <h3>Analyses</h3>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-number">47%</div>
+                    <h3>Skills Match</h3>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-number">3.2</div>
+                    <h3>Improvements</h3>
+                </div>
+            </div>
+
+            <div class="card fade-in" style="margin-top: 40px;">
+                <h2>Recent Analyses</h2>
+                <ul class="analysis-list">
+                    <li class="analysis-item">
+                        <div>
+                            <h4>Software Engineer - Google</h4>
+                            <p>ATS Score: <strong>94%</strong> | Skills Match: <strong>82%</strong></p>
+                        </div>
+                        <div>
+                            <span>2 days ago</span>
+                            <a href="result.html" class="btn btn-secondary small">View Report</a>
+                        </div>
+                    </li>
+                </ul>
+                <div style="text-align: center; margin-top: 30px;">
+                    <a href="#" class="btn btn-secondary">View All Analyses</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check logged in user
+            const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+            
+            if (!loggedInUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Display user name
+            const welcomeMessage = document.getElementById('welcomeMessage');
+            welcomeMessage.textContent = `Welcome back, ${loggedInUser.name}! Here's what's new.`;
+
+            // Logout functionality
+            const logoutBtn = document.getElementById('logoutBtn');
+            logoutBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('loggedInUser');
+                window.location.href = 'login.html';
+            });
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
+

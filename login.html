@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AI Resume Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Login-specific responsive styles */
+        .auth-container {
+            min-height: calc(100vh - 140px);
+            display: flex;
+            align-items: center;
+        }
+        .error-message {
+            color: #ef4444;
+            font-size: 0.85em;
+            margin-top: 4px;
+            display: block;
+        }
+        input.error {
+            border-color: #ef4444 !important;
+        }
+        @media (max-width: 768px) {
+            .auth-container .card {
+                margin: 1rem;
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="index.html">🚀 AI Resume Analyzer</a>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="login.html" class="nav-link active">Login</a>
+                <a href="signup.html" class="nav-link">Signup</a>
+            </div>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="auth-container">
+        <div class="container">
+            <div class="auth-form">
+                <div class="card fade-in">
+                    <div class="text-center mb-5">
+                        <h1>Welcome Back</h1>
+                        <p>Sign in to your account</p>
+                    </div>
+
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginEmail">Email Address</label>
+                            <input type="email" id="loginEmail" required placeholder="your@email.com">
+                            <span class="error-message"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" required placeholder="••••••••">
+                            <span class="error-message"></span>
+                        </div>
+
+                        <div class="form-options">
+                            <label class="checkbox">
+                                <input type="checkbox">
+                                <span class="checkmark"></span>
+                                Remember me
+                            </label>
+                            <a href="#" class="forgot-password">Forgot Password?</a>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Sign In</button>
+                    </form>
+
+                    <div class="auth-link">
+                        Don't have an account? <a href="signup.html">Create Account</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('loginForm');
+            form.addEventListener('submit', handleLogin);
+        });
+
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+
+            // Reset errors
+            clearErrors();
+
+            let isValid = true;
+
+            if (!email) {
+                showError('loginEmail', 'Email is required');
+                isValid = false;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showError('loginEmail', 'Please enter valid email');
+                isValid = false;
+            }
+            if (!password) {
+                showError('loginPassword', 'Password is required');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // Check user in localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (!user) {
+                showError('loginEmail', 'Invalid email or password');
+                return;
+            }
+
+            // Save logged in user
+            localStorage.setItem('loggedInUser', JSON.stringify(user));
+            alert('Login successful!');
+            window.location.href = 'dashboard.html';
+        }
+
+        function showError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            let errorSpan = field.nextElementSibling;
+            if (!errorSpan || !errorSpan.classList.contains('error-message')) {
+                errorSpan = document.createElement('span');
+                errorSpan.className = 'error-message';
+                field.parentNode.appendChild(errorSpan);
+            }
+            errorSpan.textContent = message;
+            field.classList.add('error');
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(span => span.remove());
+            document.querySelectorAll('input').forEach(input => input.classList.remove('error'));
+        }
+    </script>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

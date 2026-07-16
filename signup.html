@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - AI Resume Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Signup-specific styles */
+        .password-strength {
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .strength-bar {
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        .strength-weak { background: #ef4444; width: 25%; }
+        .strength-medium { background: #f59e0b; width: 50%; }
+        .strength-strong { background: #10b981; width: 75%; }
+        .strength-perfect { background: #059669; width: 100%; }
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff40;
+            border-top: 2px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @media (max-width: 480px) {
+            .social-buttons {
+                flex-direction: column;
+            }
+            .social-buttons button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="index.html">🚀 AI Resume Analyzer</a>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="login.html" class="nav-link">Login</a>
+                <a href="signup.html" class="nav-link active">Signup</a>
+            </div>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="auth-container">
+        <div class="container">
+            <div class="auth-form">
+                <div class="card">
+                    <h1>Create Account</h1>
+                    <p>Join thousands of professionals optimizing their careers</p>
+
+                    <form id="signupForm">
+                        <div class="form-group">
+                            <label for="signupName">Full Name</label>
+                            <input type="text" id="signupName" required placeholder="John Doe">
+                            <span class="error-message"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signupEmail">Email Address</label>
+                            <input type="email" id="signupEmail" required placeholder="john@example.com">
+                            <span class="error-message"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signupPassword">Password</label>
+                            <input type="password" id="signupPassword" required minlength="8" placeholder="Create strong password">
+                            <div class="password-strength">
+                                <div class="strength-bar"></div>
+                            </div>
+                            <span class="error-message" id="passStrength">Weak</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signupConfirmPassword">Confirm Password</label>
+                            <input type="password" id="signupConfirmPassword" required placeholder="Repeat password">
+                            <span class="error-message"></span>
+                        </div>
+
+                        <label class="checkbox-group">
+                            <input type="checkbox" id="terms" required>
+                            <span class="checkmark"></span>
+                            I agree to Terms of Service and Privacy Policy
+                        </label>
+
+                        <button type="submit" class="btn btn-primary">Create Account</button>
+                    </form>
+
+                    <div class="auth-link">
+                        Already have account? <a href="login.html">Sign In</a>
+                    </div>
+
+                    <div class="social-login">
+                        Or continue with
+                        <div class="social-buttons">
+                            <button type="button" class="btn btn-google">Google</button>
+                            <button type="button" class="btn btn-linkedin">LinkedIn</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('signupForm');
+            form.addEventListener('submit', handleSignup);
+        });
+
+        function handleSignup(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            const terms = document.getElementById('terms').checked;
+
+            // Reset errors
+            clearErrors();
+
+            let isValid = true;
+
+            // Validate fields
+            if (!name) {
+                showError('signupName', 'Name is required');
+                isValid = false;
+            }
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showError('signupEmail', 'Valid email is required');
+                isValid = false;
+            }
+            if (!password || password.length < 8) {
+                showError('signupPassword', 'Password must be 8+ characters');
+                isValid = false;
+            }
+            if (password !== confirmPassword) {
+                showError('signupConfirmPassword', 'Passwords do not match');
+                isValid = false;
+            }
+            if (!terms) {
+                showError('terms', 'You must agree to terms');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // Check if user exists
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            if (users.find(user => user.email === email)) {
+                showError('signupEmail', 'Email already exists');
+                return;
+            }
+
+            // Save user
+            const newUser = { name, email, password };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            alert('Account created successfully!');
+            window.location.href = 'login.html';
+        }
+
+        function showError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            const errorSpan = field.parentNode.querySelector('.error-message') || 
+                             document.createElement('span');
+            if (!errorSpan.classList.contains('error-message')) {
+                errorSpan.classList.add('error-message');
+                errorSpan.style.color = '#ef4444';
+                errorSpan.style.fontSize = '0.85em';
+                field.parentNode.appendChild(errorSpan);
+            }
+            errorSpan.textContent = message;
+            field.classList.add('error');
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(span => span.remove());
+            document.querySelectorAll('input, .checkbox-group').forEach(field => field.classList.remove('error'));
+        }
+    </script>
+</body>
+</html>
+

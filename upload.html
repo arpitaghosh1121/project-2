@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Analysis - AI Resume Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="index.html">🚀 AI Resume Analyzer</a>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="upload.html" class="nav-link active">Analyze</a>
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+            </div>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>Resume Analysis</h1>
+        <p class="subtitle">Upload your resume and job description for instant AI-powered optimization</p>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            <div class="card" style="max-width: 800px; margin: 0 auto;">
+                <h2>Analyze Your Resume</h2>
+                <p style="color: var(--text-light); margin-bottom: 40px;">Our AI will compare your resume against the job description.</p>
+                
+                <form id="analysisForm">
+                    <div class="form-group">
+                        <label>Your Resume</label>
+                        <div class="upload-area" id="uploadArea">
+                            <p>📄 Drop resume or click to browse</p>
+                            <p style="font-size: 0.9em; color: var(--text-light);">PDF, DOCX, TXT (Max 5MB)</p>
+                        </div>
+                        <input type="file" id="resumeInput" accept=".pdf,.docx,.txt" style="display: none;">
+                        <div id="fileInfo" class="file-info" style="display: none;">
+                            <span id="fileName"></span> <button id="removeFile" type="button" class="btn-remove">Remove</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="jobDescription">Job Description</label>
+                        <textarea id="jobDescription" rows="8" placeholder="Paste full job description here..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn" style="width: 100%; padding: 20px; font-size: 1.2em;" disabled id="analyzeBtn">
+                        🚀 Analyze Resume
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('resumeInput');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            // Click upload
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            // File select
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (file.size > 5*1024*1024) {
+                        alert('File too large (max 5MB)');
+                        return;
+                    }
+                    if (!file.name.match(/\.(pdf|docx|txt)$/i)) {
+                        alert('Only PDF, DOCX, TXT allowed');
+                        return;
+                    }
+                    document.getElementById('fileName').textContent = file.name;
+                    document.getElementById('fileInfo').style.display = 'block';
+                    analyzeBtn.disabled = false;
+                }
+            });
+            
+            // Remove file
+            document.getElementById('removeFile').onclick = function() {
+                fileInput.value = '';
+                document.getElementById('fileInfo').style.display = 'none';
+                analyzeBtn.disabled = true;
+            };
+            
+            // Analyze
+            document.getElementById('analysisForm').onsubmit = function(e) {
+                e.preventDefault();
+                const fileName = document.getElementById('resumeInput').files[0]?.name || '';
+                const jobDesc = document.getElementById('jobDescription').value.trim();
+                
+                if (!fileName) return alert('Upload resume first');
+                if (!jobDesc) return alert('Enter job description');
+                
+                // Generate analysis
+                const skills = ['javascript', 'react', 'python', 'aws', 'docker', 'sql'];
+                const matched = skills.filter(s => jobDesc.toLowerCase().includes(s));
+                const atsScore = 50 + matched.length * 10 + Math.floor(Math.random()*20);
+                
+                const analysis = {
+                    jobTitle: jobDesc.split('\n')[0].substring(0, 40) || 'Job Analysis',
+                    atsScore,
+                    matchedSkills: matched,
+                    missingSkills: skills.slice(0, 3),
+                    suggestions: ['Add matched skills to resume', `ATS Score: ${atsScore}%`],
+                    skillsMatch: matched.length * 20,
+                    improvements: 4,
+                    date: new Date().toLocaleDateString()
+                };
+                
+                // Save
+                localStorage.setItem('latestAnalysis', JSON.stringify(analysis));
+                let analyses = JSON.parse(localStorage.getItem('analyses') || '[]');
+                analyses.unshift(analysis);
+                localStorage.setItem('analyses', JSON.stringify(analyses));
+                
+                window.location.href = 'result.html';
+            };
+        });
+    </script>
+</body>
+</html>
+
